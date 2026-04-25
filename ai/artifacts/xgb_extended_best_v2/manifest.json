@@ -1,0 +1,37 @@
+{
+  "model_version": "xgb_extended_best_v2",
+  "algorithm": "XGBClassifier",
+  "label_policy": "four_class",
+  "created_at": "2026-04-25T18:54:14.777255+00:00",
+  "dataset_path": "c:\\Users\\buiva\\Downloads\\archive\\data_nckh_ver2.csv",
+  "dataset_rows_raw": 1307,
+  "dataset_rows_used": 1214,
+  "candidate_feature_count": 133,
+  "selected_feature_set": "notebook_top_45",
+  "selected_feature_count": 45,
+  "selected_params_index": 15,
+  "selected_params": {
+    "num_class": 4,
+    "n_estimators": 120,
+    "learning_rate": 0.3,
+    "max_depth": 4,
+    "subsample": 1.0,
+    "colsample_bytree": 0.85,
+    "min_child_weight": 1,
+    "gamma": 0,
+    "reg_alpha": 0,
+    "reg_lambda": 1
+  },
+  "selection_metric": "test_accuracy",
+  "selection_note": "Selected by holdout test accuracy for research iteration; use a fresh untouched test set before publication.",
+  "metrics": {
+    "test_accuracy": 0.7695473251028807,
+    "test_weighted_f1": 0.7473678919934957,
+    "test_macro_f1": 0.5889477822901736,
+    "cv_accuracy_mean": 0.7306329286127267
+  },
+  "confidence_policy": {
+    "low_confidence_threshold": 0.55,
+    "ambiguous_margin_threshold": 0.1
+  }
+}

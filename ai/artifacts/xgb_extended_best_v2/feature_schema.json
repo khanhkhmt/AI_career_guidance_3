@@ -1,0 +1,75 @@
+{
+  "feature_set_version": "notebook_top_45_v1",
+  "feature_count": 45,
+  "features": [
+    "Q11P1_cat_most_successful_occ_from_guidance",
+    "Q5P1_cat_gender",
+    "Q6P2O1_cat_engineering_technology_interest",
+    "Q3P2O1_cat_visit_continuing_education_center_freq",
+    "Q11P2O2_cat_continue_current_job",
+    "Q3P2O6_cat_visit_job_introduction_center_freq",
+    "Q17P1_cat_favorite_subject_grade_9",
+    "Q3P2O3_cat_visit_industrial_enterprise_freq",
+    "Q3P2O4_cat_visit_technical_orientation_center_freq",
+    "Q18P1_cat_least_favorite_subject_grade_9",
+    "Q10P1_cat_job_changed",
+    "Q3P2O7_cat_visit_traditional_craft_village_freq",
+    "Q6P2O4_cat_social_service_interest",
+    "Q10P2O2_cat_fit_ability",
+    "Q3P2O5_cat_visit_university_facility_freq",
+    "Q6P2O5_cat_management_business_interest",
+    "Q2P2O3_cat_career_guidance_extracurricular_freq",
+    "Q12P2O11_cat_interest_in_current_job",
+    "Q6P2O6_cat_clerical_office_interest",
+    "Q3P2O8_cat_visit_other_facility_freq",
+    "Q15P1_cat_best_subject_grade_9",
+    "Q4P2O8_cat_campus_and_vocational_school_visit",
+    "Q7P2O11_cat_skill_listening",
+    "Q11P2O3_cat_recommend_field_to_juniors",
+    "Q2P2O6_career_guidance_counseling_freq",
+    "Q7P2O18_cat_skill_detail_precision",
+    "Q7P2O12_cat_skill_presentation",
+    "Q7P2O1_cat_skill_dexterity",
+    "Q12P2O14_cat_work_with_enthusiasm",
+    "Q7P2O2_cat_skill_creativity",
+    "Q16P1_cat_worst_subject_grade_9",
+    "Q12P2O12_cat_job_meaningfulness",
+    "Q2P2O5_career_guidance_field_trip_freq",
+    "Q3P2O2_cat_visit_vocational_training_center_freq",
+    "Q12P2O7_cat_career_built_from_own_ability",
+    "Q12P1_cat_parent_occ",
+    "Q5P2O1_cat_knowledge_skill_understanding_influence",
+    "Q7P2O6_cat_skill_writing",
+    "Q5P2O19_cat_work_environment_fit_influence",
+    "Q7P2O10_cat_skill_speaking",
+    "Q2P2O1_cat_career_guidance_basic_science_freq",
+    "Q12P2O4_cat_future_specialization_expandable",
+    "Q10P2O15_cat_high_income_potential",
+    "Q7P2O5_cat_skill_analysis",
+    "Q7P2O16_cat_skill_resilience_risk"
+  ],
+  "target": "label_current_occ",
+  "label_policy": "four_class",
+  "labels": [
+    {
+      "id": 0,
+      "code": "engineering_technology",
+      "name_vi": "Kĩ thuật, công nghệ"
+    },
+    {
+      "id": 1,
+      "code": "social",
+      "name_vi": "Xã hội"
+    },
+    {
+      "id": 2,
+      "code": "management",
+      "name_vi": "Quản lý"
+    },
+    {
+      "id": 3,
+      "code": "clerical_office",
+      "name_vi": "Nghiệp vụ"
+    }
+  ]
+}

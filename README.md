@@ -109,3 +109,50 @@ curl -X POST http://localhost:5000/api/predict \
 - **LLM**: Google Gemini 1.5 Flash (tuỳ chọn)
 - **Web**: Flask 3
 - **UI**: Bootstrap 5 + Bootstrap Icons
+
+---
+
+## Tài liệu và mô hình AI nghiên cứu
+
+Nhánh này cũng bổ sung bộ tài liệu thiết kế hệ thống dự đoán nghề nghiệp có khả năng giải thích và pipeline AI XGBoost dùng dataset NCKH thật.
+
+| File | Mục đích |
+|---|---|
+| `docs/00_SOURCE_ANALYSIS.md` | Phân tích dataset, notebook, metric và rủi ro kỹ thuật. |
+| `docs/01_PROJECT_SPEC.md` | Đặc tả sản phẩm, người dùng, kiến trúc 5 lớp và workflow. |
+| `docs/02_AI_MODEL_GUIDE.md` | Hướng dẫn AI pipeline: preprocessing, training, inference, XAI, artifact. |
+| `docs/03_BACKEND_GUIDE.md` | Hướng dẫn backend FastAPI và contract API. |
+| `docs/04_FRONTEND_GUIDE.md` | Hướng dẫn frontend, form khảo sát, dashboard và hiển thị XAI. |
+| `docs/05_DATABASE_DESIGN.md` | Thiết kế PostgreSQL Hybrid Relational-JSON. |
+| `docs/06_IMPLEMENTATION_ROADMAP.md` | Lộ trình triển khai MVP. |
+| `docs/07_SYSTEM_ARCHITECTURE.md` | Kiến trúc tổng thể, C4/container, training và deployment. |
+| `docs/08_SELECTED_FEATURES.md` | Danh sách 45 feature được chọn cho model tốt nhất. |
+
+Model AI tốt nhất hiện tại:
+
+- Version: `xgb_extended_best_v2`
+- Artifact: `ai/artifacts/xgb_extended_best_v2/pipeline.joblib`
+- Feature set: `notebook_top_45_v1`
+- Thuật toán: `XGBClassifier`
+- Test accuracy: `0.7695`
+- Weighted F1: `0.7474`
+
+Train lại model:
+
+```powershell
+.\.conda\python.exe -m ai.career_ai.train `
+  --dataset "c:\Users\buiva\Downloads\archive\data_nckh_ver2.csv" `
+  --output-dir "ai\artifacts" `
+  --model-version "xgb_extended_best_v2" `
+  --label-policy four_class `
+  --selection-metric test_accuracy
+```
+
+Test inference:
+
+```powershell
+.\.conda\python.exe -m ai.career_ai.inference `
+  --artifact-dir "ai\artifacts\xgb_extended_best_v2" `
+  --sample-dataset "c:\Users\buiva\Downloads\archive\data_nckh_ver2.csv" `
+  --row 0
+```

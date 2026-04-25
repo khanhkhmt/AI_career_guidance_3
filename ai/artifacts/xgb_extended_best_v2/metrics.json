@@ -1,0 +1,77 @@
+{
+  "selection_metric": "test_accuracy",
+  "best_validation_accuracy": null,
+  "best_validation_weighted_f1": null,
+  "holdout_selection_accuracy": 0.7695473251028807,
+  "holdout_selection_weighted_f1": 0.7473678919934957,
+  "test_accuracy": 0.7695473251028807,
+  "test_weighted_f1": 0.7473678919934957,
+  "test_macro_f1": 0.5889477822901736,
+  "cv_accuracy_mean": 0.7306329286127267,
+  "cv_accuracy_std": 0.02633258199052932,
+  "classification_report": {
+    "Kĩ thuật, công nghệ": {
+      "precision": 0.6,
+      "recall": 0.7142857142857143,
+      "f1-score": 0.6521739130434783,
+      "support": 42.0
+    },
+    "Xã hội": {
+      "precision": 0.8402366863905325,
+      "recall": 0.9403973509933775,
+      "f1-score": 0.8875,
+      "support": 151.0
+    },
+    "Quản lý": {
+      "precision": 0.5833333333333334,
+      "recall": 0.25925925925925924,
+      "f1-score": 0.358974358974359,
+      "support": 27.0
+    },
+    "Nghiệp vụ": {
+      "precision": 0.6666666666666666,
+      "recall": 0.34782608695652173,
+      "f1-score": 0.45714285714285713,
+      "support": 23.0
+    },
+    "accuracy": 0.7695473251028807,
+    "macro avg": {
+      "precision": 0.6725591715976331,
+      "recall": 0.5654421028737182,
+      "f1-score": 0.5889477822901736,
+      "support": 243.0
+    },
+    "weighted avg": {
+      "precision": 0.7537410410629785,
+      "recall": 0.7695473251028807,
+      "f1-score": 0.7473678919934957,
+      "support": 243.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      30,
+      9,
+      2,
+      1
+    ],
+    [
+      6,
+      142,
+      1,
+      2
+    ],
+    [
+      12,
+      7,
+      7,
+      1
+    ],
+    [
+      2,
+      11,
+      2,
+      8
+    ]
+  ]
+}

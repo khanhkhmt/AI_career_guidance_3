@@ -1,0 +1,20 @@
+name: ai-career-guidance
+channels:
+  - defaults
+dependencies:
+  - python=3.13
+  - pip
+  - pip:
+      - pandas
+      - numpy
+      - scikit-learn
+      - xgboost
+      - joblib
+      - matplotlib
+      - seaborn
+      - shap
+      - optuna
+      - pydantic
+      - imbalanced-learn
+      - pyarrow
+
