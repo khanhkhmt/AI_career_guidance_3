@@ -1,6 +1,19 @@
 import type { ApiError } from "../types/api";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000/api/v1";
+const LANG_STORAGE_KEY = "hxaib_lang";
+
+function getActiveLanguage(): string {
+  try {
+    const stored = localStorage.getItem(LANG_STORAGE_KEY);
+    if (stored === "vi" || stored === "en") {
+      return stored;
+    }
+  } catch {
+    // ignore, fall back to default
+  }
+  return "vi";
+}
 
 export function getAccessToken(): string | null {
   return localStorage.getItem("access_token");
@@ -16,10 +29,13 @@ export function clearAccessToken(): void {
 
 export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getAccessToken();
+  const language = getActiveLanguage();
+  const acceptLanguage = language === "en" ? "en,vi;q=0.8" : "vi,en;q=0.8";
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
+      "Accept-Language": acceptLanguage,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
