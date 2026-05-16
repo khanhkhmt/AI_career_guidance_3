@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install *)",
+      "Bash(python manage.py check)",
+      "Bash(python3 manage.py check)",
+      "Bash(python3 manage.py makemigrations)",
+      "Bash(python3 manage.py makemigrations accounts students surveys predictions)",
+      "Bash(python3 manage.py migrate)",
+      "Bash(python3 manage.py seed_demo)",
+      "Bash(python3 -c \"import secrets; print\\(secrets.token_hex\\(32\\)\\)\")"
+    ]
+  }
+}

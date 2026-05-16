@@ -1,4 +1,5 @@
 services:
+  # ── Database ──────────────────────────────────────────────────────────────────
   postgres:
     image: postgres:16-alpine
     container_name: career-guidance-postgres
@@ -16,23 +17,46 @@ services:
       timeout: 5s
       retries: 10
 
+  # ── FastAPI Model Service ─────────────────────────────────────────────────────
+  model-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.model-service
+    container_name: career-guidance-model-service
+    environment:
+      ACTIVE_ARTIFACT_DIR: /app/ai/artifacts/xgb_extended_best_v2
+      MODEL_SERVICE_PORT: "8001"
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8001/internal/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Django Main Backend ───────────────────────────────────────────────────────
   backend:
     build:
       context: .
       dockerfile: Dockerfile.backend
-    container_name: career-guidance-backend
+    container_name: career-guidance-django
     environment:
-      DATABASE_URL: postgresql+psycopg://career:career_dev@postgres:5432/career_guidance
+      DATABASE_URL: postgresql://career:career_dev@postgres:5432/career_guidance
       ACTIVE_ARTIFACT_DIR: /app/ai/artifacts/xgb_extended_best_v2
-      ACCESS_TOKEN_SECRET: change-me-in-production
-      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174
-      CORS_ORIGIN_REGEX: http://(localhost|127\.0\.0\.1|0\.0\.0\.0|host\.docker\.internal)(:[0-9]+)?
+      DJANGO_SECRET_KEY: change-me-in-production-min-50-chars-xxxxxxxxxxxxxxxx
+      DJANGO_DEBUG: "false"
+      ACCESS_TOKEN_SECRET: change-me-in-production-min-32-chars-xxxxxxxxxx
+      MODEL_SERVICE_URL: http://model-service:8001
+      MODEL_SERVICE_TIMEOUT: "10"
     ports:
       - "8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
+      model-service:
+        condition: service_healthy
 
+  # ── React Frontend ────────────────────────────────────────────────────────────
   frontend:
     build:
       context: .
@@ -45,6 +69,7 @@ services:
     depends_on:
       - backend
 
+  # ── Tools (opt-in via --profile tools) ───────────────────────────────────────
   adminer:
     image: adminer:4
     container_name: career-guidance-adminer
