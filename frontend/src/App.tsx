@@ -12,12 +12,16 @@ import {
   UsersRound,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { getAdminStatistics, listModelVersions, type AdminStatistics, type ModelVersion } from "./api/admin.api";
 import { getCurrentUser, login } from "./api/auth.api";
 import { clearAccessToken, getAccessToken } from "./api/client";
 import { createPrediction, createRecommendation } from "./api/predictions.api";
 import { listStudents, type Student } from "./api/students.api";
 import { getActiveSurveyTemplate } from "./api/survey.api";
+import { LanguageSwitcher } from "./components/LanguageSwitcher";
+import { getCareerLabel } from "./constants/careerLabels";
+import { translateApiError } from "./constants/errorMessages";
 import { AdminDashboard } from "./features/admin/AdminDashboard";
 import { CounselorDashboard } from "./features/counselor-dashboard/CounselorDashboard";
 import { PredictionResultView } from "./features/prediction-result/PredictionResultView";
@@ -39,28 +43,25 @@ interface StudentProfileDraft {
   counselorNote: string;
 }
 
-const DEFAULT_PROFILE: StudentProfileDraft = {
-  fullName: "Học sinh mẫu",
-  studentCode: "DEMO-STUDENT",
-  schoolName: "THPT Mẫu",
-  className: "12A1",
-  targetGrade: "12",
-  counselorNote: "Muốn so sánh giữa công nghệ, quản lý và các lựa chọn xã hội.",
-};
-
-const ROLE_LABEL: Record<User["role"], string> = {
-  admin: "Quản trị viên",
-  counselor: "Cố vấn",
-  student: "Học sinh",
-};
-
 const APP_UI_VERSION = "ui-vi-steps-2026-04-26";
 
+function buildDefaultProfile(t: ReturnType<typeof useTranslation>["t"]): StudentProfileDraft {
+  return {
+    fullName: t("studentProfile.defaultFullName"),
+    studentCode: t("studentProfile.defaultStudentCode"),
+    schoolName: t("studentProfile.defaultSchoolName"),
+    className: t("studentProfile.defaultClassName"),
+    targetGrade: "12",
+    counselorNote: t("studentProfile.defaultCounselorNote"),
+  };
+}
+
 export default function App() {
+  const { t } = useTranslation();
   const [user, setUser] = useState<User | null>(null);
   const [template, setTemplate] = useState<SurveyTemplate | null>(null);
   const [values, setValues] = useState<Record<string, unknown>>({});
-  const [profile, setProfile] = useState<StudentProfileDraft>(() => readLocal("student_profile", DEFAULT_PROFILE));
+  const [profile, setProfile] = useState<StudentProfileDraft>(() => readLocal("student_profile", buildDefaultProfile(t)));
   const [prediction, setPrediction] = useState<PredictionResult | null>(null);
   const [recommendation, setRecommendation] = useState<RecommendationResult | null>(null);
   const [predictionHistory, setPredictionHistory] = useState<PredictionResult[]>(() => readLocal("prediction_history", []));
@@ -144,11 +145,11 @@ export default function App() {
     }
 
     void loadRoleWorkspace(user)
-      .catch((caught: unknown) => setError(readError(caught)))
+      .catch((caught: unknown) => setError(translateApiError(caught, t)))
       .finally(() => setWorkspaceLoading(false));
-  }, [user]);
+  }, [user, t]);
 
-  const roleName = useMemo(() => (user ? ROLE_LABEL[user.role] : ""), [user]);
+  const roleName = useMemo(() => (user ? t(`roles.${user.role}`) : ""), [user, t]);
 
   async function handleLogin(email: string, password: string) {
     setError(null);
@@ -156,7 +157,7 @@ export default function App() {
     try {
       setUser(await login(email, password));
     } catch (caught) {
-      setError(readError(caught));
+      setError(translateApiError(caught, t, t("common.errorBackendLogin")));
     } finally {
       setLoading(false);
     }
@@ -193,7 +194,7 @@ export default function App() {
       });
       localStorage.setItem("survey_draft", JSON.stringify(values));
     } catch (caught) {
-      setError(readError(caught));
+      setError(translateApiError(caught, t));
     } finally {
       setSubmitting(false);
     }
@@ -219,7 +220,12 @@ export default function App() {
   }
 
   if (loading) {
-    return <main className="shell">Đang tải hệ thống...</main>;
+    return (
+      <main className="shell loading-shell">
+        <LanguageSwitcher className="floating-language" />
+        {t("common.loading")}
+      </main>
+    );
   }
 
   if (!user) {
@@ -230,15 +236,22 @@ export default function App() {
     <main className="shell">
       <header className="app-header">
         <div>
-          <div className="eyebrow">Hệ thống hướng nghiệp HXAIB-XGB</div>
-          <h1>Không gian làm việc định hướng nghề nghiệp</h1>
+          <div className="eyebrow">{t("common.appEyebrow")}</div>
+          <h1>{t("common.workspaceTitle")}</h1>
         </div>
         <div className="user-box">
+          <LanguageSwitcher />
           <UserRound size={18} />
           <span>
             {user.full_name} · {roleName}
           </span>
-          <button type="button" className="icon-button" onClick={logout} aria-label="Đăng xuất" title="Đăng xuất">
+          <button
+            type="button"
+            className="icon-button"
+            onClick={logout}
+            aria-label={t("common.logout")}
+            title={t("common.logout")}
+          >
             <LogOut size={18} />
           </button>
         </div>
@@ -255,7 +268,11 @@ export default function App() {
       />
 
       {error && <div className="error">{error}</div>}
-      {workspaceLoading && <div className="panel loading-panel">Đang nạp dữ liệu cho vai trò {roleName.toLowerCase()}...</div>}
+      {workspaceLoading && (
+        <div className="panel loading-panel">
+          {t("common.loadingRoleWorkspace", { role: roleName.toLowerCase() })}
+        </div>
+      )}
 
       {user.role === "admin" && (
         <AdminDashboard
@@ -290,7 +307,7 @@ export default function App() {
           onProfileChange={updateProfile}
           onSurveyChange={updateSurveyValue}
           onSubmitPrediction={submitPrediction}
-          onRecommend={() => void loadRecommendation().catch((caught) => setError(readError(caught)))}
+          onRecommend={() => void loadRecommendation().catch((caught) => setError(translateApiError(caught, t)))}
           onOpenPrediction={(item) => {
             setPrediction(item);
             setRecommendation(null);
@@ -319,36 +336,37 @@ function RoleNavigation({
   onAdminStep: (step: AdminStep) => void;
   onCounselorStep: (step: CounselorStep) => void;
 }) {
+  const { t } = useTranslation();
   if (role === "student") {
     return (
-      <nav className="role-nav" aria-label="Luồng học sinh">
-        <NavButton active={studentStep === "profile"} icon={<UserRound size={17} />} label="Hồ sơ" onClick={() => onStudentStep("profile")} />
-        <NavButton active={studentStep === "survey"} icon={<ClipboardCheck size={17} />} label="Khảo sát" onClick={() => onStudentStep("survey")} />
-        <NavButton active={studentStep === "result"} icon={<BarChart3 size={17} />} label="Kết quả" onClick={() => onStudentStep("result")} />
-        <NavButton active={studentStep === "history"} icon={<History size={17} />} label="Lịch sử" onClick={() => onStudentStep("history")} />
+      <nav className="role-nav" aria-label={t("nav.studentAria")}>
+        <NavButton active={studentStep === "profile"} icon={<UserRound size={17} />} label={t("nav.studentProfile")} onClick={() => onStudentStep("profile")} />
+        <NavButton active={studentStep === "survey"} icon={<ClipboardCheck size={17} />} label={t("nav.studentSurvey")} onClick={() => onStudentStep("survey")} />
+        <NavButton active={studentStep === "result"} icon={<BarChart3 size={17} />} label={t("nav.studentResult")} onClick={() => onStudentStep("result")} />
+        <NavButton active={studentStep === "history"} icon={<History size={17} />} label={t("nav.studentHistory")} onClick={() => onStudentStep("history")} />
       </nav>
     );
   }
 
   if (role === "counselor") {
     return (
-      <nav className="role-nav" aria-label="Luồng cố vấn">
-        <NavButton active={counselorStep === "overview"} icon={<LayoutDashboard size={17} />} label="Tổng quan" onClick={() => onCounselorStep("overview")} />
-        <NavButton active={counselorStep === "students"} icon={<UsersRound size={17} />} label="Học sinh" onClick={() => onCounselorStep("students")} />
-        <NavButton active={counselorStep === "detail"} icon={<FileText size={17} />} label="Chi tiết" onClick={() => onCounselorStep("detail")} />
-        <NavButton active={counselorStep === "notes"} icon={<BookOpenCheck size={17} />} label="Ghi chú" onClick={() => onCounselorStep("notes")} />
+      <nav className="role-nav" aria-label={t("nav.counselorAria")}>
+        <NavButton active={counselorStep === "overview"} icon={<LayoutDashboard size={17} />} label={t("nav.counselorOverview")} onClick={() => onCounselorStep("overview")} />
+        <NavButton active={counselorStep === "students"} icon={<UsersRound size={17} />} label={t("nav.counselorStudents")} onClick={() => onCounselorStep("students")} />
+        <NavButton active={counselorStep === "detail"} icon={<FileText size={17} />} label={t("nav.counselorDetail")} onClick={() => onCounselorStep("detail")} />
+        <NavButton active={counselorStep === "notes"} icon={<BookOpenCheck size={17} />} label={t("nav.counselorNotes")} onClick={() => onCounselorStep("notes")} />
       </nav>
     );
   }
 
   return (
-    <nav className="role-nav" aria-label="Luồng quản trị">
-      <NavButton active={adminStep === "overview"} icon={<LayoutDashboard size={17} />} label="Tổng quan" onClick={() => onAdminStep("overview")} />
-      <NavButton active={adminStep === "users"} icon={<UsersRound size={17} />} label="Người dùng" onClick={() => onAdminStep("users")} />
-      <NavButton active={adminStep === "survey"} icon={<ClipboardCheck size={17} />} label="Khảo sát" onClick={() => onAdminStep("survey")} />
-      <NavButton active={adminStep === "careers"} icon={<BookOpenCheck size={17} />} label="Ngành" onClick={() => onAdminStep("careers")} />
-      <NavButton active={adminStep === "models"} icon={<Settings2 size={17} />} label="Mô hình" onClick={() => onAdminStep("models")} />
-      <NavButton active={adminStep === "logs"} icon={<History size={17} />} label="Nhật ký" onClick={() => onAdminStep("logs")} />
+    <nav className="role-nav" aria-label={t("nav.adminAria")}>
+      <NavButton active={adminStep === "overview"} icon={<LayoutDashboard size={17} />} label={t("nav.adminOverview")} onClick={() => onAdminStep("overview")} />
+      <NavButton active={adminStep === "users"} icon={<UsersRound size={17} />} label={t("nav.adminUsers")} onClick={() => onAdminStep("users")} />
+      <NavButton active={adminStep === "survey"} icon={<ClipboardCheck size={17} />} label={t("nav.adminSurvey")} onClick={() => onAdminStep("survey")} />
+      <NavButton active={adminStep === "careers"} icon={<BookOpenCheck size={17} />} label={t("nav.adminCareers")} onClick={() => onAdminStep("careers")} />
+      <NavButton active={adminStep === "models"} icon={<Settings2 size={17} />} label={t("nav.adminModels")} onClick={() => onAdminStep("models")} />
+      <NavButton active={adminStep === "logs"} icon={<History size={17} />} label={t("nav.adminLogs")} onClick={() => onAdminStep("logs")} />
     </nav>
   );
 }
@@ -430,6 +448,7 @@ function StudentProfileView({
   onChange: (profile: StudentProfileDraft) => void;
   onNext: () => void;
 }) {
+  const { t } = useTranslation();
   function update<K extends keyof StudentProfileDraft>(key: K, value: StudentProfileDraft[K]) {
     onChange({ ...profile, [key]: value });
   }
@@ -439,67 +458,62 @@ function StudentProfileView({
   return (
     <section className="student-profile-grid">
       <div className="panel student-profile-main">
-        <div className="eyebrow">Luồng học sinh</div>
-        <h2>Hồ sơ định hướng</h2>
-        <p className="muted">
-          Hồ sơ giúp học sinh kiểm tra thông tin nền trước khi gửi khảo sát. Bản thử nghiệm đang lưu nháp trên trình duyệt
-          và dùng hồ sơ mẫu đã có trên máy chủ khi tạo dự đoán.
-        </p>
+        <div className="eyebrow">{t("studentProfile.eyebrow")}</div>
+        <h2>{t("studentProfile.title")}</h2>
+        <p className="muted">{t("studentProfile.description")}</p>
         <div className="profile-form">
           <label className="field">
-            <span>Họ tên</span>
+            <span>{t("studentProfile.fullName")}</span>
             <input value={profile.fullName} onChange={(event) => update("fullName", event.target.value)} />
           </label>
           <label className="field">
-            <span>Mã học sinh</span>
+            <span>{t("studentProfile.studentCode")}</span>
             <input value={profile.studentCode} onChange={(event) => update("studentCode", event.target.value)} />
           </label>
           <label className="field">
-            <span>Trường</span>
+            <span>{t("studentProfile.schoolName")}</span>
             <input value={profile.schoolName} onChange={(event) => update("schoolName", event.target.value)} />
           </label>
           <label className="field">
-            <span>Lớp</span>
+            <span>{t("studentProfile.className")}</span>
             <input value={profile.className} onChange={(event) => update("className", event.target.value)} />
           </label>
           <label className="field">
-            <span>Khối học</span>
+            <span>{t("studentProfile.targetGrade")}</span>
             <select value={profile.targetGrade} onChange={(event) => update("targetGrade", event.target.value)}>
-              <option value="10">Khối 10</option>
-              <option value="11">Khối 11</option>
-              <option value="12">Khối 12</option>
+              <option value="10">{t("studentProfile.grade10")}</option>
+              <option value="11">{t("studentProfile.grade11")}</option>
+              <option value="12">{t("studentProfile.grade12")}</option>
             </select>
           </label>
           <label className="field profile-note">
-            <span>Mục tiêu trao đổi với cố vấn</span>
+            <span>{t("studentProfile.counselorNote")}</span>
             <textarea value={profile.counselorNote} onChange={(event) => update("counselorNote", event.target.value)} />
           </label>
         </div>
         <div className="actions inline-actions">
           <button type="button" onClick={onNext}>
             <ClipboardCheck size={18} />
-            Sang khảo sát
+            {t("studentProfile.goToSurvey")}
           </button>
         </div>
       </div>
 
       <aside className="panel profile-side">
-        <h3>Phiếu khảo sát đang dùng</h3>
+        <h3>{t("studentProfile.sideTitle")}</h3>
         <dl className="admin-definition">
-          <dt>Mẫu</dt>
+          <dt>{t("studentProfile.sideTemplate")}</dt>
           <dd>{template.template_id}</dd>
-          <dt>Bộ đặc trưng</dt>
+          <dt>{t("studentProfile.sideFeatureSet")}</dt>
           <dd>{template.feature_set_version}</dd>
-          <dt>Mô hình</dt>
+          <dt>{t("studentProfile.sideModel")}</dt>
           <dd>{template.model_version}</dd>
-          <dt>Số phần</dt>
+          <dt>{t("studentProfile.sideSections")}</dt>
           <dd>{template.sections.length}</dd>
-          <dt>Số câu</dt>
+          <dt>{t("studentProfile.sideFields")}</dt>
           <dd>{fieldCount}</dd>
         </dl>
-        <div className="notice">
-          Kết quả là tín hiệu hỗ trợ tư vấn, không phải kết luận cuối cùng về lựa chọn học tập của học sinh.
-        </div>
+        <div className="notice">{t("studentProfile.disclaimer")}</div>
       </aside>
     </section>
   );
@@ -514,26 +528,28 @@ function StudentHistoryView({
   onOpen: (prediction: PredictionResult) => void;
   onStartSurvey: () => void;
 }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage === "en" ? "en-US" : "vi-VN";
   return (
     <section className="panel">
       <div className="panel-heading">
         <div>
-          <div className="eyebrow">Lịch sử cá nhân</div>
-          <h3>Các lần dự đoán đã xem trong phiên làm việc</h3>
+          <div className="eyebrow">{t("studentHistory.eyebrow")}</div>
+          <h3>{t("studentHistory.title")}</h3>
         </div>
         <button type="button" onClick={onStartSurvey}>
           <ClipboardCheck size={18} />
-          Làm khảo sát
+          {t("studentHistory.startSurvey")}
         </button>
       </div>
       {history.length === 0 ? (
-        <div className="empty-state">Chưa có kết quả nào. Hãy hoàn tất khảo sát để tạo dự đoán đầu tiên.</div>
+        <div className="empty-state">{t("studentHistory.empty")}</div>
       ) : (
         <div className="history-list">
           {history.map((item) => (
             <button type="button" className="history-row" key={item.prediction_id} onClick={() => onOpen(item)}>
-              <span>{new Date(item.created_at).toLocaleString("vi-VN")}</span>
-              <strong>{item.predicted_label_vi}</strong>
+              <span>{new Date(item.created_at).toLocaleString(locale)}</span>
+              <strong>{getCareerLabel(item.predicted_label, t, item.predicted_label_vi)}</strong>
               <em>{formatPercent(item.confidence)}</em>
             </button>
           ))}
@@ -544,25 +560,28 @@ function StudentHistoryView({
 }
 
 function EmptyResult({ onStartSurvey }: { onStartSurvey: () => void }) {
+  const { t } = useTranslation();
   return (
     <section className="panel empty-result">
       <BarChart3 size={28} />
-      <h2>Chưa có kết quả dự đoán</h2>
-      <p>Hoàn tất khảo sát để xem nhóm ngành, xác suất, cảnh báo và các yếu tố ảnh hưởng.</p>
+      <h2>{t("emptyResult.title")}</h2>
+      <p>{t("emptyResult.description")}</p>
       <button type="button" onClick={onStartSurvey}>
         <ClipboardCheck size={18} />
-        Mở khảo sát
+        {t("emptyResult.openSurvey")}
       </button>
     </section>
   );
 }
 
 function LoginScreen({ error, onLogin }: { error: string | null; onLogin: (email: string, password: string) => void }) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("student@example.com");
   const [password, setPassword] = useState("student123");
 
   return (
     <main className="login-screen">
+      <LanguageSwitcher className="floating-language" />
       <form
         className="login-panel"
         onSubmit={(event) => {
@@ -570,22 +589,22 @@ function LoginScreen({ error, onLogin }: { error: string | null; onLogin: (email
           onLogin(email, password);
         }}
       >
-        <div className="eyebrow">Hệ thống hướng nghiệp</div>
-        <h1>Đăng nhập hệ thống</h1>
-        <p>Hệ thống tự phân luồng theo vai trò của tài khoản sau khi đăng nhập.</p>
+        <div className="eyebrow">{t("auth.eyebrow")}</div>
+        <h1>{t("auth.title")}</h1>
+        <p>{t("auth.description")}</p>
 
         {error && <div className="error">{error}</div>}
         <label>
-          Email
+          {t("auth.email")}
           <input value={email} onChange={(event) => setEmail(event.target.value)} />
         </label>
         <label>
-          Mật khẩu
+          {t("auth.password")}
           <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
         </label>
         <button type="submit">
           <ShieldCheck size={18} />
-          Đăng nhập
+          {t("auth.submit")}
         </button>
       </form>
     </main>
@@ -614,16 +633,4 @@ function formatPercent(value: number): string {
     return "-";
   }
   return `${Math.round(value * 1000) / 10}%`;
-}
-
-function readError(error: unknown): string {
-  if (typeof error === "object" && error && "error" in error) {
-    const payload = error as { error?: { message?: string } };
-    return payload.error?.message ?? "Đã xảy ra lỗi.";
-  }
-  if (typeof error === "object" && error && "detail" in error) {
-    const payload = error as { detail?: string };
-    return payload.detail ?? "Thông tin đăng nhập chưa đúng hoặc máy chủ chưa sẵn sàng.";
-  }
-  return error instanceof Error ? error.message : "Đã xảy ra lỗi.";
 }
