@@ -1,11 +1,16 @@
 export type SurveyFieldType = "single_select" | "scale_1_5" | "text";
 
+export interface SurveyFieldOption {
+  value: string;
+  label: string;
+}
+
 export interface SurveyField {
   name: string;
   label: string;
   type: SurveyFieldType;
   required: boolean;
-  options: string[];
+  options: SurveyFieldOption[];
   description?: string | null;
 }
 

@@ -123,7 +123,24 @@
     "impactTitle": "Yếu tố ảnh hưởng",
     "impactPositiveTitle": "Làm mô hình nghiêng về nhóm này",
     "impactNegativeTitle": "Cần kiểm tra thêm",
-    "recommendationTitle": "Gợi ý học tập và trao đổi tư vấn"
+    "recommendationTitle": "Gợi ý học tập và trao đổi tư vấn",
+    "rationale": {
+      "warnings": "Kết quả đang có tín hiệu chưa thật rõ, nên trao đổi thêm với cố vấn trước khi ra quyết định.",
+      "leaning": "Mô hình đang nghiêng về nhóm {{label}} với độ tin cậy {{confidence}}%.",
+      "paths": "Các hướng ngành có thể tìm hiểu: {{paths}}.",
+      "factors": "Yếu tố nổi bật trong hồ sơ: {{factors}}.",
+      "factorsEmpty": "Yếu tố nổi bật trong hồ sơ: chưa đủ dữ liệu giải thích.",
+      "footer": "Gợi ý phát triển: củng cố môn học liên quan, tham gia dự án/thực tập ngắn, xây dựng portfolio hoặc nhật ký trải nghiệm nghề nghiệp, và chuẩn bị câu hỏi cụ thể để trao đổi với cố vấn."
+    },
+    "careerPaths": {
+      "engineering_technology": "Kĩ thuật phần mềm, Khoa học dữ liệu, Điện tử - tự động hóa",
+      "social": "Sư phạm, Tâm lý học, Truyền thông - báo chí, Công tác xã hội",
+      "management": "Quản trị kinh doanh, Marketing, Tài chính, Quản trị nhân sự",
+      "clerical_office": "Kế toán, Kiểm toán, Hành chính văn phòng, Thư ký",
+      "art_creative": "Thiết kế, Mỹ thuật ứng dụng, Truyền thông sáng tạo",
+      "research_science": "Nghiên cứu cơ bản, Khoa học ứng dụng, Phân tích dữ liệu",
+      "fallback": "Các ngành liên quan"
+    }
   },
   "counselor": {
     "eyebrow": "Không gian cố vấn",
@@ -265,7 +282,16 @@
     "confidenceLow": "Thấp",
     "warningSafe": "An toàn",
     "warningReview": "Cần xem lại",
-    "warningMonitor": "Theo dõi"
+    "warningMonitor": "Theo dõi",
+    "bucket": {
+      "high": "Cao",
+      "medium": "Trung bình",
+      "low": "Thấp",
+      "needs_review": "Cần xem lại",
+      "stable": "Ổn định",
+      "safe": "An toàn",
+      "monitor": "Theo dõi"
+    }
   },
   "career": {
     "engineering_technology": "Kĩ thuật, công nghệ",

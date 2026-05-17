@@ -2,25 +2,7 @@ import { ChevronLeft, ChevronRight, Save, Send } from "lucide-react";
 import type { CSSProperties, FormEvent } from "react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import type { SurveyField, SurveyTemplate } from "../../types/survey";
-
-const FREQUENCY_OPTION_VI = [
-  "Chưa bao giờ",
-  "Hiếm khi",
-  "Thỉnh thoảng",
-  "Thường xuyên",
-  "Rất thường xuyên",
-];
-const FREQUENCY_KEYS = ["never", "rarely", "sometimes", "often", "veryOften"] as const;
-
-function translateFrequencyOption(option: string, t: TFunction): string {
-  const idx = FREQUENCY_OPTION_VI.indexOf(option);
-  if (idx === -1) {
-    return option;
-  }
-  return t(`survey.frequencyOptions.${FREQUENCY_KEYS[idx]}`);
-}
 
 interface SurveyWizardProps {
   template: SurveyTemplate;
@@ -187,7 +169,9 @@ function SurveyFieldRenderer({
 }) {
   const { t } = useTranslation();
   if (field.type === "scale_1_5") {
-    const labels = field.options.length === 5 ? field.options : ["1", "2", "3", "4", "5"];
+    const scaleLabels = field.options.length === 5
+      ? field.options.map((option) => option.label)
+      : ["1", "2", "3", "4", "5"];
     const numericValue = Number(value || 3);
     return (
       <div className="field score-field">
@@ -210,22 +194,25 @@ function SurveyFieldRenderer({
           ))}
         </div>
         <div className="scale-labels">
-          <small>{labels[0]}</small>
-          <small>{labels[4]}</small>
+          <small>{scaleLabels[0]}</small>
+          <small>{scaleLabels[4]}</small>
         </div>
       </div>
     );
   }
 
   if (field.type === "single_select") {
+    const options = field.options;
     if (isFrequencyField(field)) {
-      const frequencyOptions = field.options.length === FREQUENCY_OPTION_VI.length ? field.options : FREQUENCY_OPTION_VI;
       const selectedValue = String(value ?? "");
-      const selectedIndex = frequencyOptions.indexOf(selectedValue);
+      const selectedIndex = options.findIndex((option) => option.value === selectedValue);
+      const sliderMax = Math.max(options.length - 1, 1);
       const sliderIndex = Math.max(selectedIndex, 0);
-      const sliderProgress = `${(sliderIndex / (frequencyOptions.length - 1)) * 100}%`;
+      const sliderProgress = `${(sliderIndex / sliderMax) * 100}%`;
       const sliderStyle = { "--frequency-progress": selectedIndex >= 0 ? sliderProgress : "0%" } as CSSProperties;
-      const selectedDisplay = selectedIndex >= 0 ? translateFrequencyOption(selectedValue, t) : t("survey.frequencyPlaceholder");
+      const selectedDisplay = selectedIndex >= 0 ? options[selectedIndex].label : t("survey.frequencyPlaceholder");
+      const firstLabel = options[0]?.label ?? "";
+      const lastLabel = options[options.length - 1]?.label ?? "";
       return (
         <div className="field frequency-field">
           <div className="frequency-slider-control" style={sliderStyle}>
@@ -236,21 +223,21 @@ function SurveyFieldRenderer({
             <input
               type="range"
               min="0"
-              max={frequencyOptions.length - 1}
+              max={sliderMax}
               step="1"
               value={sliderIndex}
-              onChange={(event) => onChange(frequencyOptions[Number(event.target.value)])}
+              onChange={(event) => onChange(options[Number(event.target.value)]?.value ?? "")}
               aria-label={field.label}
-              aria-valuetext={selectedIndex >= 0 ? translateFrequencyOption(selectedValue, t) : t("survey.frequencyNotSelected")}
+              aria-valuetext={selectedIndex >= 0 ? selectedDisplay : t("survey.frequencyNotSelected")}
             />
             <div className="frequency-ticks">
-              {frequencyOptions.map((option, index) => (
+              {options.map((option, index) => (
                 <button
                   type="button"
                   className={index === selectedIndex ? "frequency-tick active" : "frequency-tick"}
-                  key={option}
-                  onClick={() => onChange(option)}
-                  aria-label={t("survey.frequencyOptionAria", { option: translateFrequencyOption(option, t) })}
+                  key={option.value}
+                  onClick={() => onChange(option.value)}
+                  aria-label={t("survey.frequencyOptionAria", { option: option.label })}
                   tabIndex={-1}
                 >
                   <span>{index + 1}</span>
@@ -258,8 +245,8 @@ function SurveyFieldRenderer({
               ))}
             </div>
             <div className="frequency-edge-labels">
-              <small>{translateFrequencyOption(frequencyOptions[0], t)}</small>
-              <small>{translateFrequencyOption(frequencyOptions[frequencyOptions.length - 1], t)}</small>
+              <small>{firstLabel}</small>
+              <small>{lastLabel}</small>
             </div>
           </div>
           <div className="field-title frequency-question-title">
@@ -278,9 +265,9 @@ function SurveyFieldRenderer({
         </span>
         <select value={String(value ?? "")} onChange={(event) => onChange(event.target.value)} required={field.required}>
           <option value="">{t("survey.selectValue")}</option>
-          {field.options.map((option) => (
-            <option value={option} key={option}>
-              {option}
+          {options.map((option) => (
+            <option value={option.value} key={option.value}>
+              {option.label}
             </option>
           ))}
         </select>

@@ -123,7 +123,24 @@
     "impactTitle": "Contributing factors",
     "impactPositiveTitle": "Pushes the model towards this group",
     "impactNegativeTitle": "Needs further review",
-    "recommendationTitle": "Learning recommendation and counseling notes"
+    "recommendationTitle": "Learning recommendation and counseling notes",
+    "rationale": {
+      "warnings": "Results show some uncertainty — please consult a counselor before deciding.",
+      "leaning": "The model is leaning towards {{label}} with {{confidence}}% confidence.",
+      "paths": "Potential career directions: {{paths}}.",
+      "factors": "Standout factors: {{factors}}.",
+      "factorsEmpty": "Standout factors: not enough explanation data.",
+      "footer": "Development tips: reinforce related subjects, take on short projects/internships, build a portfolio or career experience log, and prepare specific questions to discuss with a counselor."
+    },
+    "careerPaths": {
+      "engineering_technology": "Software engineering, Data science, Electronics & automation",
+      "social": "Education, Psychology, Media & journalism, Social work",
+      "management": "Business administration, Marketing, Finance, HR management",
+      "clerical_office": "Accounting, Auditing, Office administration, Secretary",
+      "art_creative": "Design, Applied arts, Creative media",
+      "research_science": "Basic research, Applied science, Data analysis",
+      "fallback": "Related fields"
+    }
   },
   "counselor": {
     "eyebrow": "Counselor workspace",
@@ -265,7 +282,16 @@
     "confidenceLow": "Low",
     "warningSafe": "Safe",
     "warningReview": "Needs review",
-    "warningMonitor": "Monitor"
+    "warningMonitor": "Monitor",
+    "bucket": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "needs_review": "Needs review",
+      "stable": "Stable",
+      "safe": "Safe",
+      "monitor": "Monitor"
+    }
   },
   "career": {
     "engineering_technology": "Engineering & technology",
