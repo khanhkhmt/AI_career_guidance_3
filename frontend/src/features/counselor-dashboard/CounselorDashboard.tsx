@@ -1,7 +1,10 @@
 import { AlertTriangle, BarChart3, ClipboardList, FileText, Search, UsersRound } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import type { AdminStatistics } from "../../api/admin.api";
 import { listStudentPredictions, type Student } from "../../api/students.api";
+import { getCareerLabel } from "../../constants/careerLabels";
+import { getFeatureLabel } from "../../constants/featureLabels";
 import type { PredictionResult } from "../../types/prediction";
 
 type CounselorView = "overview" | "students" | "detail" | "notes";
@@ -15,6 +18,7 @@ interface CounselorDashboardProps {
 }
 
 export function CounselorDashboard({ activeView, students, stats, onOpenDetail }: CounselorDashboardProps) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [classFilter, setClassFilter] = useState("all");
   const [confidenceFilter, setConfidenceFilter] = useState<ConfidenceFilter>("all");
@@ -40,9 +44,11 @@ export function CounselorDashboard({ activeView, students, stats, onOpenDetail }
     setHistoryError(null);
     void listStudentPredictions(selectedStudentId)
       .then(setHistory)
-      .catch((error: unknown) => setHistoryError(error instanceof Error ? error.message : "Không tải được lịch sử dự đoán."))
+      .catch((error: unknown) =>
+        setHistoryError(error instanceof Error ? error.message : t("counselor.historyLoadError")),
+      )
       .finally(() => setHistoryLoading(false));
-  }, [selectedStudentId]);
+  }, [selectedStudentId, t]);
 
   useEffect(() => {
     if (students.length === 0) {
@@ -136,52 +142,58 @@ export function CounselorDashboard({ activeView, students, stats, onOpenDetail }
     <div className="admin-dashboard">
       <section className="admin-hero">
         <div>
-          <div className="eyebrow">Không gian cố vấn</div>
-          <h2>Bảng điều khiển cố vấn hướng nghiệp</h2>
-          <p>Theo dõi học sinh, ưu tiên trường hợp cần tư vấn sâu và xem bằng chứng giải thích khi có dữ liệu dự đoán.</p>
+          <div className="eyebrow">{t("counselor.eyebrow")}</div>
+          <h2>{t("counselor.title")}</h2>
+          <p>{t("counselor.description")}</p>
         </div>
         <div className="admin-status">
           <UsersRound size={22} />
-          <span>{students.length} học sinh</span>
+          <span>{t("counselor.studentsCount", { count: students.length })}</span>
         </div>
       </section>
 
       <section className="admin-kpis">
-        <MetricCard icon={<UsersRound size={20} />} label="Tổng học sinh" value={String(students.length)} />
-        <MetricCard icon={<AlertTriangle size={20} />} label="Cần tư vấn thêm" value={String(needsCounseling)} />
-        <MetricCard icon={<ClipboardList size={20} />} label="Lượt dự đoán gần đây" value={stats ? String(stats.total_predictions) : "-"} />
-        <MetricCard icon={<BarChart3 size={20} />} label="Độ tin cậy TB" value={stats ? formatPercent(stats.average_confidence) : "-"} />
+        <MetricCard icon={<UsersRound size={20} />} label={t("counselor.kpiTotalStudents")} value={String(students.length)} />
+        <MetricCard icon={<AlertTriangle size={20} />} label={t("counselor.kpiNeedsCounseling")} value={String(needsCounseling)} />
+        <MetricCard icon={<ClipboardList size={20} />} label={t("counselor.kpiRecentPredictions")} value={stats ? String(stats.total_predictions) : "-"} />
+        <MetricCard icon={<BarChart3 size={20} />} label={t("counselor.kpiAverageConfidence")} value={stats ? formatPercent(stats.average_confidence) : "-"} />
       </section>
 
       <div className="counselor-grid">
         <section className="panel">
           <div className="panel-heading">
-            <h3>Ưu tiên trong ngày</h3>
-            <span>{needsCounseling} cảnh báo</span>
+            <h3>{t("counselor.priorityTitle")}</h3>
+            <span>{t("counselor.warningsCount", { count: needsCounseling })}</span>
           </div>
           <div className="priority-list">
-            <PriorityItem label="Độ tin cậy thấp" value={stats?.low_confidence_count ?? 0} />
-            <PriorityItem label="Có cảnh báo" value={stats?.warning_count ?? 0} />
-            <PriorityItem label="Chưa có dự đoán" value={Math.max(students.length - (stats?.total_predictions ?? 0), 0)} />
+            <PriorityItem label={t("counselor.priorityLowConfidence")} value={stats?.low_confidence_count ?? 0} />
+            <PriorityItem label={t("counselor.priorityWarnings")} value={stats?.warning_count ?? 0} />
+            <PriorityItem
+              label={t("counselor.priorityNoPrediction")}
+              value={Math.max(students.length - (stats?.total_predictions ?? 0), 0)}
+            />
           </div>
         </section>
 
         <section className="panel">
           <div className="panel-heading">
-            <h3>Học sinh đang chọn</h3>
+            <h3>{t("counselor.selectedStudentTitle")}</h3>
             <span>{selectedStudent?.class_name ?? "-"}</span>
           </div>
           {selectedStudent ? (
             <div className="selected-student">
               <strong>{selectedStudent.full_name}</strong>
-              <span>{selectedStudent.student_code ?? "Chưa có mã"} · {selectedStudent.school_name ?? "Chưa có trường"}</span>
+              <span>
+                {selectedStudent.student_code ?? t("counselor.missingCode")} ·{" "}
+                {selectedStudent.school_name ?? t("counselor.missingSchool")}
+              </span>
               <button type="button" onClick={onOpenDetail}>
                 <FileText size={18} />
-                Xem chi tiết
+                {t("counselor.viewDetail")}
               </button>
             </div>
           ) : (
-            <div className="empty-state">Chưa có học sinh để theo dõi.</div>
+            <div className="empty-state">{t("counselor.noStudents")}</div>
           )}
         </section>
       </div>
@@ -212,23 +224,28 @@ function StudentsPanel({
   onConfidenceFilter: (value: ConfidenceFilter) => void;
   onSelect: (studentId: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <section className="panel">
       <div className="panel-heading">
         <div>
-          <div className="eyebrow">Danh sách học sinh</div>
-          <h3>Bộ lọc theo lớp, tên và trạng thái tư vấn</h3>
+          <div className="eyebrow">{t("counselor.studentsListEyebrow")}</div>
+          <h3>{t("counselor.studentsListTitle")}</h3>
         </div>
-        <span>{students.length}/{allStudents.length} hồ sơ</span>
+        <span>{t("counselor.studentsCountRatio", { current: students.length, total: allStudents.length })}</span>
       </div>
 
       <div className="filter-bar">
         <label className="search-box">
           <Search size={18} />
-          <input value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Tìm theo tên, mã, trường" />
+          <input
+            value={query}
+            onChange={(event) => onQuery(event.target.value)}
+            placeholder={t("counselor.searchPlaceholder")}
+          />
         </label>
         <select value={classFilter} onChange={(event) => onClassFilter(event.target.value)}>
-          <option value="all">Tất cả lớp</option>
+          <option value="all">{t("counselor.filterAllClasses")}</option>
           {classes.map((className) => (
             <option value={className} key={className}>
               {className}
@@ -236,21 +253,21 @@ function StudentsPanel({
           ))}
         </select>
         <select value={confidenceFilter} onChange={(event) => onConfidenceFilter(event.target.value as ConfidenceFilter)}>
-          <option value="all">Tất cả trạng thái</option>
-          <option value="low">Cần tư vấn sâu</option>
-          <option value="withHistory">Đã có lịch sử</option>
+          <option value="all">{t("counselor.filterAllStates")}</option>
+          <option value="low">{t("counselor.filterDeepCounsel")}</option>
+          <option value="withHistory">{t("counselor.filterWithHistory")}</option>
         </select>
       </div>
 
       <div className="admin-table">
         <div className="admin-table-head counselor-head">
-          <span>Mã HS</span>
-          <span>Họ tên</span>
-          <span>Trường</span>
-          <span>Lớp</span>
-          <span>Thao tác</span>
+          <span>{t("counselor.colCode")}</span>
+          <span>{t("counselor.colName")}</span>
+          <span>{t("counselor.colSchool")}</span>
+          <span>{t("counselor.colClass")}</span>
+          <span>{t("counselor.colActions")}</span>
         </div>
-        {students.length === 0 && <div className="empty-state">Không có học sinh phù hợp bộ lọc hiện tại.</div>}
+        {students.length === 0 && <div className="empty-state">{t("counselor.noMatchingStudents")}</div>}
         {students.map((student) => (
           <div className="admin-table-row counselor-head" key={student.id}>
             <span>{student.student_code ?? "-"}</span>
@@ -258,7 +275,7 @@ function StudentsPanel({
             <span>{student.school_name ?? "-"}</span>
             <span>{student.class_name ?? "-"}</span>
             <button type="button" className="small-button" onClick={() => onSelect(student.id)}>
-              Chi tiết
+              {t("counselor.detailAction")}
             </button>
           </div>
         ))}
@@ -282,8 +299,11 @@ function StudentDetail({
   students: Student[];
   onPickStudent: (studentId: string) => void;
 }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage === "en" ? "en-US" : "vi-VN";
+
   if (!student) {
-    return <section className="panel empty-state">Chưa có học sinh để xem chi tiết.</section>;
+    return <section className="panel empty-state">{t("counselor.noDetailStudent")}</section>;
   }
 
   return (
@@ -291,7 +311,7 @@ function StudentDetail({
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <div className="eyebrow">Chi tiết học sinh</div>
+            <div className="eyebrow">{t("counselor.detailEyebrow")}</div>
             <h3>{student.full_name}</h3>
           </div>
           <select value={student.id} onChange={(event) => onPickStudent(event.target.value)}>
@@ -303,36 +323,42 @@ function StudentDetail({
           </select>
         </div>
         <dl className="admin-definition">
-          <dt>Mã HS</dt>
+          <dt>{t("counselor.colCode")}</dt>
           <dd>{student.student_code ?? "-"}</dd>
-          <dt>Trường</dt>
+          <dt>{t("counselor.colSchool")}</dt>
           <dd>{student.school_name ?? "-"}</dd>
-          <dt>Lớp</dt>
+          <dt>{t("counselor.colClass")}</dt>
           <dd>{student.class_name ?? "-"}</dd>
-          <dt>Hồ sơ</dt>
-          <dd>{Object.keys(student.profile_data ?? {}).length} thuộc tính</dd>
+          <dt>{t("counselor.profileLabel")}</dt>
+          <dd>{t("counselor.profileFields", { count: Object.keys(student.profile_data ?? {}).length })}</dd>
         </dl>
       </section>
 
       <section className="panel">
         <div className="panel-heading">
-          <h3>Lịch sử dự đoán và XAI</h3>
-          <span>{history.length} kết quả</span>
+          <h3>{t("counselor.historyTitle")}</h3>
+          <span>{t("counselor.historyResultsCount", { count: history.length })}</span>
         </div>
-        {loading && <div className="empty-state">Đang tải lịch sử dự đoán...</div>}
+        {loading && <div className="empty-state">{t("counselor.historyLoading")}</div>}
         {error && <div className="error">{error}</div>}
-        {!loading && history.length === 0 && <div className="empty-state">Học sinh này chưa có kết quả dự đoán.</div>}
+        {!loading && history.length === 0 && <div className="empty-state">{t("counselor.historyEmpty")}</div>}
         <div className="prediction-timeline">
           {history.map((prediction) => (
             <article className="timeline-card" key={prediction.prediction_id}>
               <div>
-                <strong>{prediction.predicted_label_vi}</strong>
-                <span>{new Date(prediction.created_at).toLocaleString("vi-VN")} · {formatPercent(prediction.confidence)}</span>
+                <strong>{getCareerLabel(prediction.predicted_label, t, prediction.predicted_label_vi)}</strong>
+                <span>
+                  {new Date(prediction.created_at).toLocaleString(locale)} · {formatPercent(prediction.confidence)}
+                </span>
               </div>
-              {prediction.warning_flags.length > 0 && <span className="status-pill">Cần xem lại</span>}
+              {prediction.warning_flags.length > 0 && (
+                <span className="status-pill">{t("counselor.needsReview")}</span>
+              )}
               <ul>
                 {prediction.explanation.positive.slice(0, 3).map((item) => (
-                  <li key={item.feature}>{item.display_name}</li>
+                  <li key={item.feature}>
+                    {getFeatureLabel(item.feature, item.display_name, i18n.resolvedLanguage ?? "vi")}
+                  </li>
                 ))}
               </ul>
             </article>
@@ -354,28 +380,37 @@ function CounselorNotes({
   latestPrediction: PredictionResult | null;
   onChange: (value: string) => void;
 }) {
+  const { t } = useTranslation();
+  const latestLabel = latestPrediction
+    ? getCareerLabel(latestPrediction.predicted_label, t, latestPrediction.predicted_label_vi)
+    : t("counselor.notesNoPrediction");
+
   return (
     <section className="panel notes-panel">
       <div className="panel-heading">
         <div>
-          <div className="eyebrow">Ghi chú tư vấn</div>
-          <h3>{student ? `Phiếu trao đổi: ${student.full_name}` : "Phiếu trao đổi"}</h3>
+          <div className="eyebrow">{t("counselor.notesEyebrow")}</div>
+          <h3>{student ? t("counselor.notesTitleWith", { name: student.full_name }) : t("counselor.notesTitle")}</h3>
         </div>
-        <span>{latestPrediction ? latestPrediction.predicted_label_vi : "Chưa có dự đoán"}</span>
+        <span>{latestLabel}</span>
       </div>
       <textarea
         value={note}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Ghi nhận bối cảnh gia đình, lựa chọn đang phân vân, câu hỏi cần trao đổi tiếp..."
+        placeholder={t("counselor.notesPlaceholder")}
       />
       <div className="note-summary">
         <div>
-          <strong>Kết quả gần nhất</strong>
-          <span>{latestPrediction ? `${latestPrediction.predicted_label_vi} · ${formatPercent(latestPrediction.confidence)}` : "Chưa có dữ liệu"}</span>
+          <strong>{t("counselor.notesLatestResult")}</strong>
+          <span>
+            {latestPrediction
+              ? `${latestLabel} · ${formatPercent(latestPrediction.confidence)}`
+              : t("counselor.notesNoData")}
+          </span>
         </div>
         <div>
-          <strong>Việc cần làm</strong>
-          <span>Đối chiếu xác suất top-k, yếu tố ảnh hưởng và nguyện vọng học sinh trước khi kết luận tư vấn.</span>
+          <strong>{t("counselor.notesTodo")}</strong>
+          <span>{t("counselor.notesTodoDetail")}</span>
         </div>
       </div>
     </section>

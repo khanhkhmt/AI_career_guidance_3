@@ -1,9 +1,26 @@
 import { ChevronLeft, ChevronRight, Save, Send } from "lucide-react";
 import type { CSSProperties, FormEvent } from "react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import type { SurveyField, SurveyTemplate } from "../../types/survey";
 
-const FREQUENCY_OPTIONS = ["Chưa bao giờ", "Hiếm khi", "Thỉnh thoảng", "Thường xuyên", "Rất thường xuyên"];
+const FREQUENCY_OPTION_VI = [
+  "Chưa bao giờ",
+  "Hiếm khi",
+  "Thỉnh thoảng",
+  "Thường xuyên",
+  "Rất thường xuyên",
+];
+const FREQUENCY_KEYS = ["never", "rarely", "sometimes", "often", "veryOften"] as const;
+
+function translateFrequencyOption(option: string, t: TFunction): string {
+  const idx = FREQUENCY_OPTION_VI.indexOf(option);
+  if (idx === -1) {
+    return option;
+  }
+  return t(`survey.frequencyOptions.${FREQUENCY_KEYS[idx]}`);
+}
 
 interface SurveyWizardProps {
   template: SurveyTemplate;
@@ -14,6 +31,7 @@ interface SurveyWizardProps {
 }
 
 export function SurveyWizard({ template, values, submitting, onChange, onSubmit }: SurveyWizardProps) {
+  const { t } = useTranslation();
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
 
@@ -32,7 +50,7 @@ export function SurveyWizard({ template, values, submitting, onChange, onSubmit 
         section.fields.some((field) => field.required && isEmptyValue(values[field.name])),
       );
       setActiveSectionIndex(Math.max(missingSectionIndex, 0));
-      setValidationMessage(`Cần hoàn tất ${allMissing.length} mục bắt buộc trước khi xem kết quả.`);
+      setValidationMessage(t("survey.validationOverall", { count: allMissing.length }));
       return;
     }
     setValidationMessage(null);
@@ -41,7 +59,7 @@ export function SurveyWizard({ template, values, submitting, onChange, onSubmit 
 
   function goNext() {
     if (currentMissing.length > 0) {
-      setValidationMessage(`Phần này còn ${currentMissing.length} mục cần nhập.`);
+      setValidationMessage(t("survey.validationSection", { count: currentMissing.length }));
       return;
     }
     setValidationMessage(null);
@@ -62,13 +80,13 @@ export function SurveyWizard({ template, values, submitting, onChange, onSubmit 
     <form className="survey" onSubmit={handleSubmit}>
       <div className="survey-hero">
         <div>
-          <div className="eyebrow">Nhập dữ liệu định hướng</div>
-          <h2>Hoàn tất từng nhóm câu hỏi</h2>
-          <p>Điền theo từng phần, lưu nháp khi cần và bấm xem kết quả ở bước cuối.</p>
+          <div className="eyebrow">{t("survey.eyebrow")}</div>
+          <h2>{t("survey.title")}</h2>
+          <p>{t("survey.description")}</p>
         </div>
         <div className="survey-score">
           <strong>{progress}%</strong>
-          <span>{completedSections}/{template.sections.length} phần</span>
+          <span>{t("survey.progressSections", { done: completedSections, total: template.sections.length })}</span>
           <div className="progress-track">
             <div className="progress-fill" style={{ width: `${progress}%` }} />
           </div>
@@ -76,7 +94,7 @@ export function SurveyWizard({ template, values, submitting, onChange, onSubmit 
       </div>
 
       <div className="survey-shell">
-        <aside className="survey-stepper" aria-label="Các phần khảo sát">
+        <aside className="survey-stepper" aria-label={t("survey.stepperAria")}>
           {template.sections.map((section, index) => {
             const sectionDone = section.fields.every((field) => !isEmptyValue(values[field.name]));
             return (
@@ -91,7 +109,11 @@ export function SurveyWizard({ template, values, submitting, onChange, onSubmit 
               >
                 <span>{index + 1}</span>
                 <strong>{section.title}</strong>
-                <small>{sectionDone ? "Đã nhập" : `${section.fields.length} mục`}</small>
+                <small>
+                  {sectionDone
+                    ? t("survey.stepperFilled")
+                    : t("survey.stepperItems", { count: section.fields.length })}
+                </small>
               </button>
             );
           })}
@@ -101,12 +123,14 @@ export function SurveyWizard({ template, values, submitting, onChange, onSubmit 
           <div className="section-heading">
             <div>
               <div className="eyebrow">
-                Phần {activeSectionIndex + 1}/{template.sections.length}
+                {t("survey.sectionIndicator", { current: activeSectionIndex + 1, total: template.sections.length })}
               </div>
               <h3>{activeSection.title}</h3>
               {activeSection.description && <p>{activeSection.description}</p>}
             </div>
-            <span>{sectionFields.length - currentMissing.length}/{sectionFields.length} mục</span>
+            <span>
+              {t("survey.fieldsProgress", { done: sectionFields.length - currentMissing.length, total: sectionFields.length })}
+            </span>
           </div>
 
           {validationMessage && <div className="warning survey-warning">{validationMessage}</div>}
@@ -130,20 +154,20 @@ export function SurveyWizard({ template, values, submitting, onChange, onSubmit 
       <div className="actions">
         <button type="button" className="secondary" onClick={() => localStorage.setItem("survey_draft", JSON.stringify(values))}>
           <Save size={18} />
-          Lưu nháp
+          {t("survey.saveDraft")}
         </button>
         <button type="button" className="secondary" onClick={goPrevious} disabled={isFirstSection || submitting}>
           <ChevronLeft size={18} />
-          Quay lại
+          {t("survey.back")}
         </button>
         {isLastSection ? (
           <button type="submit" disabled={submitting}>
             <Send size={18} />
-            {submitting ? "Đang tạo kết quả" : "Xem kết quả dự đoán"}
+            {submitting ? t("survey.submitLoading") : t("survey.submit")}
           </button>
         ) : (
           <button type="button" onClick={goNext} disabled={submitting}>
-            Tiếp tục
+            {t("survey.next")}
             <ChevronRight size={18} />
           </button>
         )}
@@ -161,6 +185,7 @@ function SurveyFieldRenderer({
   value: unknown;
   onChange: (value: unknown) => void;
 }) {
+  const { t } = useTranslation();
   if (field.type === "scale_1_5") {
     const labels = field.options.length === 5 ? field.options : ["1", "2", "3", "4", "5"];
     const numericValue = Number(value || 3);
@@ -168,7 +193,7 @@ function SurveyFieldRenderer({
       <div className="field score-field">
         <div className="field-title">
           <span>{field.label}</span>
-          {field.required && <small>Bắt buộc</small>}
+          {field.required && <small>{t("survey.required")}</small>}
         </div>
         <div className="score-options" role="radiogroup" aria-label={field.label}>
           {[1, 2, 3, 4, 5].map((score) => (
@@ -194,18 +219,19 @@ function SurveyFieldRenderer({
 
   if (field.type === "single_select") {
     if (isFrequencyField(field)) {
-      const frequencyOptions = field.options.length === FREQUENCY_OPTIONS.length ? field.options : FREQUENCY_OPTIONS;
+      const frequencyOptions = field.options.length === FREQUENCY_OPTION_VI.length ? field.options : FREQUENCY_OPTION_VI;
       const selectedValue = String(value ?? "");
       const selectedIndex = frequencyOptions.indexOf(selectedValue);
       const sliderIndex = Math.max(selectedIndex, 0);
       const sliderProgress = `${(sliderIndex / (frequencyOptions.length - 1)) * 100}%`;
       const sliderStyle = { "--frequency-progress": selectedIndex >= 0 ? sliderProgress : "0%" } as CSSProperties;
+      const selectedDisplay = selectedIndex >= 0 ? translateFrequencyOption(selectedValue, t) : t("survey.frequencyPlaceholder");
       return (
         <div className="field frequency-field">
           <div className="frequency-slider-control" style={sliderStyle}>
             <div className="frequency-current">
-              <span>{selectedIndex >= 0 ? selectedValue : "Chọn tần suất"}</span>
-              <strong>{selectedIndex >= 0 ? `${selectedIndex + 1}/5` : "--"}</strong>
+              <span>{selectedDisplay}</span>
+              <strong>{selectedIndex >= 0 ? t("survey.frequencyIndicator", { index: selectedIndex + 1 }) : "--"}</strong>
             </div>
             <input
               type="range"
@@ -215,7 +241,7 @@ function SurveyFieldRenderer({
               value={sliderIndex}
               onChange={(event) => onChange(frequencyOptions[Number(event.target.value)])}
               aria-label={field.label}
-              aria-valuetext={selectedIndex >= 0 ? selectedValue : "Chưa chọn"}
+              aria-valuetext={selectedIndex >= 0 ? translateFrequencyOption(selectedValue, t) : t("survey.frequencyNotSelected")}
             />
             <div className="frequency-ticks">
               {frequencyOptions.map((option, index) => (
@@ -224,7 +250,7 @@ function SurveyFieldRenderer({
                   className={index === selectedIndex ? "frequency-tick active" : "frequency-tick"}
                   key={option}
                   onClick={() => onChange(option)}
-                  aria-label={`Chọn ${option}`}
+                  aria-label={t("survey.frequencyOptionAria", { option: translateFrequencyOption(option, t) })}
                   tabIndex={-1}
                 >
                   <span>{index + 1}</span>
@@ -232,13 +258,13 @@ function SurveyFieldRenderer({
               ))}
             </div>
             <div className="frequency-edge-labels">
-              <small>{frequencyOptions[0]}</small>
-              <small>{frequencyOptions[frequencyOptions.length - 1]}</small>
+              <small>{translateFrequencyOption(frequencyOptions[0], t)}</small>
+              <small>{translateFrequencyOption(frequencyOptions[frequencyOptions.length - 1], t)}</small>
             </div>
           </div>
           <div className="field-title frequency-question-title">
             <span>{field.label}</span>
-            {field.required && <small>Bắt buộc</small>}
+            {field.required && <small>{t("survey.required")}</small>}
           </div>
         </div>
       );
@@ -248,10 +274,10 @@ function SurveyFieldRenderer({
       <label className="field">
         <span className="field-title">
           <span>{field.label}</span>
-          {field.required && <small>Bắt buộc</small>}
+          {field.required && <small>{t("survey.required")}</small>}
         </span>
         <select value={String(value ?? "")} onChange={(event) => onChange(event.target.value)} required={field.required}>
-          <option value="">Chọn một giá trị</option>
+          <option value="">{t("survey.selectValue")}</option>
           {field.options.map((option) => (
             <option value={option} key={option}>
               {option}
@@ -266,7 +292,7 @@ function SurveyFieldRenderer({
     <label className="field">
       <span className="field-title">
         <span>{field.label}</span>
-        {field.required && <small>Bắt buộc</small>}
+        {field.required && <small>{t("survey.required")}</small>}
       </span>
       <input value={String(value ?? "")} onChange={(event) => onChange(event.target.value)} required={field.required} />
     </label>
