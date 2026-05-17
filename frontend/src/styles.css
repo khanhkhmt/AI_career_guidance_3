@@ -3031,6 +3031,10 @@ button:hover svg,
   box-shadow: 0 8px 16px rgba(37, 99, 235, 0.18);
 }
 
+html[lang="en"] .section-heading .eyebrow::after {
+  content: "In progress";
+}
+
 .survey-hero .eyebrow {
   min-height: 38px;
   font-size: 0.9rem;

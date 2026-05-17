@@ -24,11 +24,22 @@ void i18n
       escapeValue: false,
     },
     detection: {
-      order: ["localStorage", "navigator"],
+      order: ["localStorage"],
       lookupLocalStorage: STORAGE_KEY,
       caches: ["localStorage"],
     },
     returnNull: false,
   });
+
+function syncHtmlLang(lng: string | undefined): void {
+  if (typeof document === "undefined") {
+    return;
+  }
+  const normalized = lng === "en" ? "en" : "vi";
+  document.documentElement.setAttribute("lang", normalized);
+}
+
+syncHtmlLang(i18n.resolvedLanguage ?? i18n.language);
+i18n.on("languageChanged", syncHtmlLang);
 
 export default i18n;
