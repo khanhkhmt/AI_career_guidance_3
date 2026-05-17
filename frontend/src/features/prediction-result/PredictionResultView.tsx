@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { getCareerLabel } from "../../constants/careerLabels";
 import { getFeatureLabel } from "../../constants/featureLabels";
+import { getOptionValueLabel } from "../../constants/optionValueLabels";
 import type { PredictionResult, RecommendationPayload, RecommendationResult } from "../../types/prediction";
 
 interface Props {
@@ -150,7 +151,7 @@ function ImpactList({
           <li key={item.feature}>
             <span>{getFeatureLabel(item.feature, item.display_name, language)}</span>
             <small>
-              {String(item.value)} · {item.impact > 0 ? "+" : ""}
+              {getOptionValueLabel(item.value, language)} · {item.impact > 0 ? "+" : ""}
               {item.impact}
             </small>
           </li>
