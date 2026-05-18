@@ -32,5 +32,11 @@ class RecommendationCreateView(APIView):
         if not prediction_id:
             raise AppError("VALIDATION_ERROR", "prediction_id là bắt buộc.", 422, {})
         prediction = PredictionService(request.user).get(str(prediction_id))
-        recommendation = RecommendationService().build(prediction)
-        return Response({"prediction_id": prediction_id, "recommendation": recommendation})
+        recommendation, payload = RecommendationService().build(prediction)
+        return Response(
+            {
+                "prediction_id": prediction_id,
+                "recommendation": recommendation,
+                "recommendation_payload": payload,
+            }
+        )

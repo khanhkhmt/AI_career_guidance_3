@@ -1,0 +1,108 @@
+{
+  "sections": {
+    "profile": "Background and academics",
+    "orientation": "Career guidance experience",
+    "skills": "Interests, skills and decision factors",
+    "motivation": "Perceptions and motivation"
+  },
+  "options": {
+    "career": [
+      "Engineering & technology",
+      "Social",
+      "Management",
+      "Clerical / office work",
+      "Art & creativity",
+      "Research & science"
+    ],
+    "subject": [
+      "Mathematics",
+      "Vietnamese literature",
+      "Physics",
+      "Chemistry",
+      "Biology",
+      "History",
+      "Geography",
+      "Foreign language",
+      "Computer Science"
+    ],
+    "yes_no": [
+      "Not yet",
+      "Yes"
+    ],
+    "frequency": [
+      "Never",
+      "Rarely",
+      "Sometimes",
+      "Often",
+      "Very often"
+    ],
+    "agreement": [
+      "Very low",
+      "Low",
+      "Medium",
+      "High",
+      "Very high"
+    ],
+    "gender": [
+      "Male",
+      "Female",
+      "Other"
+    ]
+  },
+  "features": {
+    "Q11P1_cat_most_successful_occ_from_guidance": "Most successful occupation from guidance activities",
+    "Q5P1_cat_gender": "Gender",
+    "Q6P2O1_cat_engineering_technology_interest": "Interest in engineering & technology",
+    "Q3P2O1_cat_visit_continuing_education_center_freq": "Frequency of visiting a continuing-education center",
+    "Q11P2O2_cat_continue_current_job": "Willingness to continue the current field/job",
+    "Q3P2O6_cat_visit_job_introduction_center_freq": "Frequency of visiting a job-introduction center",
+    "Q17P1_cat_favorite_subject_grade_9": "Favorite subject in grade 9",
+    "Q3P2O3_cat_visit_industrial_enterprise_freq": "Frequency of visiting an industrial enterprise",
+    "Q3P2O4_cat_visit_technical_orientation_center_freq": "Frequency of visiting a technical-orientation center",
+    "Q18P1_cat_least_favorite_subject_grade_9": "Least favorite subject in grade 9",
+    "Q10P1_cat_job_changed": "Has changed field/career before",
+    "Q3P2O7_cat_visit_traditional_craft_village_freq": "Frequency of visiting a traditional craft village",
+    "Q6P2O4_cat_social_service_interest": "Interest in the social-service group",
+    "Q10P2O2_cat_fit_ability": "Field/school fits personal ability",
+    "Q3P2O5_cat_visit_university_facility_freq": "Frequency of visiting a university/college facility",
+    "Q6P2O5_cat_management_business_interest": "Interest in management & business",
+    "Q2P2O3_cat_career_guidance_extracurricular_freq": "Frequency of career-guidance extracurricular activities",
+    "Q12P2O11_cat_interest_in_current_job": "Interest in the current field/job",
+    "Q6P2O6_cat_clerical_office_interest": "Interest in clerical/office work",
+    "Q3P2O8_cat_visit_other_facility_freq": "Frequency of visiting other career-guidance facilities",
+    "Q15P1_cat_best_subject_grade_9": "Best-performing subject in grade 9",
+    "Q4P2O8_cat_campus_and_vocational_school_visit": "Has visited a campus or vocational school",
+    "Q7P2O11_cat_skill_listening": "Listening skill",
+    "Q11P2O3_cat_recommend_field_to_juniors": "Willingness to recommend the field to juniors",
+    "Q2P2O6_career_guidance_counseling_freq": "Frequency of receiving career-guidance counseling",
+    "Q7P2O18_cat_skill_detail_precision": "Attention-to-detail and precision skill",
+    "Q7P2O12_cat_skill_presentation": "Presentation skill",
+    "Q7P2O1_cat_skill_dexterity": "Manual dexterity / hands-on skill",
+    "Q12P2O14_cat_work_with_enthusiasm": "Working/studying with enthusiasm",
+    "Q7P2O2_cat_skill_creativity": "Creativity skill",
+    "Q16P1_cat_worst_subject_grade_9": "Worst-performing subject in grade 9",
+    "Q12P2O12_cat_job_meaningfulness": "Feeling that the current field/job is meaningful",
+    "Q2P2O5_career_guidance_field_trip_freq": "Frequency of career-guidance field trips",
+    "Q3P2O2_cat_visit_vocational_training_center_freq": "Frequency of visiting a vocational-training center",
+    "Q12P2O7_cat_career_built_from_own_ability": "Career built from one's own ability",
+    "Q12P1_cat_parent_occ": "Parent's occupation",
+    "Q5P2O1_cat_knowledge_skill_understanding_influence": "Influence of understanding career knowledge/skills",
+    "Q7P2O6_cat_skill_writing": "Writing skill",
+    "Q5P2O19_cat_work_environment_fit_influence": "Influence of a suitable work environment",
+    "Q7P2O10_cat_skill_speaking": "Speaking / communication skill",
+    "Q2P2O1_cat_career_guidance_basic_science_freq": "Frequency of career guidance through basic science",
+    "Q12P2O4_cat_future_specialization_expandable": "Future specialization can be expanded",
+    "Q10P2O15_cat_high_income_potential": "Interest in high-income potential",
+    "Q7P2O5_cat_skill_analysis": "Analytical skill",
+    "Q7P2O16_cat_skill_resilience_risk": "Resilience and risk-tolerance skill",
+    "Q7P2O7_cat_skill_imagination": "Imagination / spatial visualization skill",
+    "Q5P2O21_cat_other_factor_influence": "Influence of other factors",
+    "Q12P2O10_cat_goal_achievement_satisfaction": "Satisfaction from achieving goals",
+    "Q4P2O10_cat_training_info_and_application_guidance": "Training information and application guidance",
+    "Q7P2O3_cat_skill_orientation": "Spatial-orientation skill",
+    "Q2P2O4_career_guidance_technical_training_freq": "Frequency of career guidance through technical training",
+    "Q12P2O15_cat_maximizing_own_capability_at_work": "Maximizing personal capability at work",
+    "Q5P2O15_cat_occupation_popularity_influence": "Influence of how popular the occupation is",
+    "Q12P2O9_cat_overall_career_satisfaction": "Overall satisfaction with the current career"
+  }
+}

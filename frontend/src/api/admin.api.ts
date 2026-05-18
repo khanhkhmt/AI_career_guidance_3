@@ -13,6 +13,7 @@ export interface ModelVersion {
 export interface ChartDatum {
   label: string;
   count: number;
+  bucket?: string;
 }
 
 export interface AdminStatistics {

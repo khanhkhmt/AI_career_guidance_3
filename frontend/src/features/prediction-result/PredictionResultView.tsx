@@ -1,8 +1,10 @@
 import { AlertTriangle, BarChart3, ClipboardList, GraduationCap } from "lucide-react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { getCareerLabel } from "../../constants/careerLabels";
 import { getFeatureLabel } from "../../constants/featureLabels";
-import type { PredictionResult, RecommendationResult } from "../../types/prediction";
+import { getOptionValueLabel } from "../../constants/optionValueLabels";
+import type { PredictionResult, RecommendationPayload, RecommendationResult } from "../../types/prediction";
 
 interface Props {
   prediction: PredictionResult;
@@ -11,8 +13,9 @@ interface Props {
 }
 
 export function PredictionResultView({ prediction, recommendation, onRecommend }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const headlineLabel = getCareerLabel(prediction.predicted_label, t, prediction.predicted_label_vi);
+  const language = i18n.resolvedLanguage ?? "vi";
   return (
     <div className="result-layout">
       <section className="result-summary">
@@ -68,11 +71,67 @@ export function PredictionResultView({ prediction, recommendation, onRecommend }
       {recommendation && (
         <section className="panel recommendation">
           <h3>{t("prediction.recommendationTitle")}</h3>
-          <p>{recommendation.recommendation}</p>
+          <RecommendationBody recommendation={recommendation} t={t} language={language} />
         </section>
       )}
     </div>
   );
+}
+
+function RecommendationBody({
+  recommendation,
+  t,
+  language,
+}: {
+  recommendation: RecommendationResult;
+  t: TFunction;
+  language: string;
+}) {
+  const payload = recommendation.recommendation_payload;
+  if (!payload) {
+    return <p>{recommendation.recommendation}</p>;
+  }
+  const paragraphs = buildRationaleParagraphs(payload, t, language);
+  return (
+    <>
+      {paragraphs.map((paragraph, index) => (
+        <p key={index}>{paragraph}</p>
+      ))}
+    </>
+  );
+}
+
+function buildRationaleParagraphs(
+  payload: RecommendationPayload,
+  t: TFunction,
+  language: string,
+): string[] {
+  const paragraphs: string[] = [];
+  if (payload.has_warnings) {
+    paragraphs.push(t("prediction.rationale.warnings"));
+  }
+  const careerLabel = getCareerLabel(payload.predicted_label, t, payload.predicted_label);
+  const confidence = (payload.confidence * 100).toFixed(1);
+  paragraphs.push(t("prediction.rationale.leaning", { label: careerLabel, confidence }));
+
+  const pathsKey = `prediction.careerPaths.${payload.predicted_label}`;
+  let paths = t(pathsKey);
+  if (!paths || paths === pathsKey) {
+    paths = t("prediction.careerPaths.fallback");
+  }
+  paragraphs.push(t("prediction.rationale.paths", { paths }));
+
+  if (payload.top_factor_keys.length > 0) {
+    const factors = payload.top_factor_keys
+      .map((key) => getFeatureLabel(key, key, language))
+      .join(", ");
+    paragraphs.push(t("prediction.rationale.factors", { factors }));
+  } else {
+    paragraphs.push(t("prediction.rationale.factorsEmpty"));
+  }
+
+  paragraphs.push(t("prediction.rationale.footer"));
+  return paragraphs;
 }
 
 function ImpactList({
@@ -92,7 +151,7 @@ function ImpactList({
           <li key={item.feature}>
             <span>{getFeatureLabel(item.feature, item.display_name, language)}</span>
             <small>
-              {String(item.value)} · {item.impact > 0 ? "+" : ""}
+              {getOptionValueLabel(item.value, language)} · {item.impact > 0 ? "+" : ""}
               {item.impact}
             </small>
           </li>

@@ -29,7 +29,16 @@ export interface PredictionResult {
   created_at: string;
 }
 
+export interface RecommendationPayload {
+  predicted_label: string;
+  confidence: number;
+  has_warnings: boolean;
+  warning_flags: string[];
+  top_factor_keys: string[];
+}
+
 export interface RecommendationResult {
   prediction_id: string;
   recommendation: string;
+  recommendation_payload?: RecommendationPayload | null;
 }

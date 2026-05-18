@@ -54,26 +54,35 @@ const DEMO_USERS = [
   { email: "admin@example.com", nameKey: "admin.demoAdminName", roleKey: "roles.admin" },
 ] as const;
 
-const CONFIDENCE_BUCKET_KEYS: Record<string, string> = {
-  Cao: "admin.confidenceHigh",
-  "Trung binh": "admin.confidenceMedium",
-  Thap: "admin.confidenceLow",
+const BUCKET_CODES = new Set([
+  "high",
+  "medium",
+  "low",
+  "needs_review",
+  "stable",
+  "safe",
+  "monitor",
+]);
+
+const LEGACY_BUCKET_LABEL_TO_CODE: Record<string, string> = {
+  Cao: "high",
+  "Trung binh": "medium",
+  Thap: "low",
+  "Can xem lai": "needs_review",
+  "On dinh": "stable",
+  "An toan": "safe",
+  "Theo doi": "monitor",
 };
 
-const WARNING_BUCKET_KEYS: Record<string, string> = {
-  "An toan": "admin.warningSafe",
-  "Can xem lai": "admin.warningReview",
-  "Theo doi": "admin.warningMonitor",
-};
-
-function translateChartLabel(label: string, t: TFunction): string {
-  if (CONFIDENCE_BUCKET_KEYS[label]) {
-    return t(CONFIDENCE_BUCKET_KEYS[label]);
+function translateChartItem(item: ChartDatum, t: TFunction): string {
+  const code = item.bucket ?? LEGACY_BUCKET_LABEL_TO_CODE[item.label];
+  if (code && BUCKET_CODES.has(code)) {
+    const translated = t(`admin.bucket.${code}`);
+    if (translated && translated !== `admin.bucket.${code}`) {
+      return translated;
+    }
   }
-  if (WARNING_BUCKET_KEYS[label]) {
-    return t(WARNING_BUCKET_KEYS[label]);
-  }
-  return getCareerLabel(label, t, label);
+  return getCareerLabel(item.label, t, item.label);
 }
 
 export function AdminDashboard({ activeView, stats, students, modelVersions, template }: AdminDashboardProps) {
@@ -443,9 +452,9 @@ function BarChart({ data }: { data: ChartDatum[] }) {
   return (
     <div className="bar-chart">
       {data.map((item) => (
-        <div className="bar-item" key={item.label}>
+        <div className="bar-item" key={chartItemKey(item)}>
           <div className="bar-label">
-            <span>{translateChartLabel(item.label, t)}</span>
+            <span>{translateChartItem(item, t)}</span>
             <strong>{item.count}</strong>
           </div>
           <div className="chart-track">
@@ -463,8 +472,8 @@ function HorizontalChart({ data }: { data: ChartDatum[] }) {
   return (
     <div className="horizontal-chart">
       {data.map((item) => (
-        <div className="horizontal-row" key={item.label}>
-          <span>{translateChartLabel(item.label, t)}</span>
+        <div className="horizontal-row" key={chartItemKey(item)}>
+          <span>{translateChartItem(item, t)}</span>
           <div className="chart-track">
             <div className="chart-fill alt" style={{ width: `${(item.count / total) * 100}%` }} />
           </div>
@@ -478,8 +487,8 @@ function HorizontalChart({ data }: { data: ChartDatum[] }) {
 function DonutChart({ data }: { data: ChartDatum[] }) {
   const { t } = useTranslation();
   const total = data.reduce((sum, item) => sum + item.count, 0);
-  const high = data.find((item) => item.label === "Cao")?.count ?? 0;
-  const medium = data.find((item) => item.label === "Trung binh")?.count ?? 0;
+  const high = findBucket(data, "high", "Cao");
+  const medium = findBucket(data, "medium", "Trung binh");
   const highPct = total ? (high / total) * 100 : 0;
   const mediumPct = total ? (medium / total) * 100 : 0;
   const background = `conic-gradient(#0f766e 0 ${highPct}%, #3b82f6 ${highPct}% ${highPct + mediumPct}%, #f59e0b ${highPct + mediumPct}% 100%)`;
@@ -494,15 +503,24 @@ function DonutChart({ data }: { data: ChartDatum[] }) {
       </div>
       <div className="donut-legend">
         {data.map((item, index) => (
-          <div key={item.label}>
+          <div key={chartItemKey(item)}>
             <i className={`legend-dot legend-${index}`} />
-            <span>{translateChartLabel(item.label, t)}</span>
+            <span>{translateChartItem(item, t)}</span>
             <strong>{item.count}</strong>
           </div>
         ))}
       </div>
     </div>
   );
+}
+
+function chartItemKey(item: ChartDatum): string {
+  return item.bucket ?? item.label;
+}
+
+function findBucket(data: ChartDatum[], bucket: string, legacyLabel: string): number {
+  const match = data.find((item) => item.bucket === bucket || (!item.bucket && item.label === legacyLabel));
+  return match?.count ?? 0;
 }
 
 function withEmptyState(data: ChartDatum[], t: TFunction): ChartDatum[] {
